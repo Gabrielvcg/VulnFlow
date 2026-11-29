@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Security patch: update Tomcat, Jackson, Netty, Commons Lang and Agent Logback; refresh pinned Java/Node/Nginx/Trivy container bases and upgrade PostgreSQL within major version 16 to 16.16. Validate the same PostgreSQL image in integration tests.
+- Security patch: update Tomcat, Jackson, Netty, Commons Lang and Agent Logback; refresh pinned Java/Node/Nginx/Trivy container bases and upgrade PostgreSQL within major version 16 to 16.16. Validate the same PostgreSQL image in integration tests. Stage PostgreSQL separately from the existing application images and follow the documented catalog, backup, isolated-restore and health gates.
 - Patch frontend build/test dependencies and transitive lockfile advisories without changing application UI behavior.
 - Require the documented index/extension/collation checks and private backup/restore evidence before the PostgreSQL security promotion.
 
