@@ -6,7 +6,7 @@ requires CommandUploadRetryIT (four tests), CommandUploadMigrationIT,
 FlywayUpgradeIT and AwsExecutionPathIT, with no skipped Failsafe tests. A local
 -DskipITs result does not meet this gate.
 
-CommandUploadMigrationIT starts a disposable PostgreSQL 16.4 instance, upgrades
+CommandUploadMigrationIT starts a disposable PostgreSQL 16.16 instance, upgrades
 V10 legacy rows to V11, validates nullable identity, foreign key and CHECK
 constraints, checks old column projections/inserts with the additive schema,
 and restores a custom pg_dump into a second disposable database. It validates
@@ -50,3 +50,5 @@ After a separately authorized deployment, verify exact images/digests, Flyway
 success, prod,aws, health and bounded read-only existing-result projections.
 Do not treat successful container rollback or a green PR as production delivery.
 No production mutation is performed by this document or the new CI steps.
+
+Security dependency/base-image updates and data-service promotion prerequisites are documented in [Security maintenance](security-maintenance.md).
