@@ -211,11 +211,14 @@ jobs:
           mkdir -p security-reports
           scanner="aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
           docker run --rm "$scanner" --version > security-reports/scanner-version.txt
+          printf 'scan_started_utc=%s\n' "$(date -u +%FT%TZ)" > security-reports/audit-time.txt
           result=0
           for image in backend agent web; do
             docker run --rm               --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock               --mount "type=bind,source=$PWD/security-reports,target=/reports"               "$scanner" image --image-src docker --scanners vuln               --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1               --format json --output "/reports/$image.json" "vulnflow-$image:ci" || result=1
           done
           docker run --rm             --mount "type=bind,source=$PWD/aws/lambda-processor/target,target=/target,readonly"             --mount "type=bind,source=$PWD/security-reports,target=/reports"             "$scanner" fs --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL             --exit-code 1 --format json --output /reports/lambda.json /target || result=1
+          docker run --rm --mount "type=bind,source=$PWD/security-reports,target=/reports" "$scanner" image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --format json --output /reports/postgres.json postgres:16.16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d || result=1
+          printf 'scan_finished_utc=%s\n' "$(date -u +%FT%TZ)" >> security-reports/audit-time.txt
           exit "$result"
 
       - name: Retain dependency audit evidence
