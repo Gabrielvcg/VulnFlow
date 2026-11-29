@@ -47,8 +47,18 @@ LEFT JOIN pg_attribute AS a
   ON a.attrelid = i.indrelid AND a.attnum = key_column.attnum AND key_column.attnum > 0
 WHERE key_column.ordinality <= i.indnkeyatts
   AND tn.nspname <> 'information_schema'
-  AND tn.nspname NOT LIKE 'pg_%'
+  AND tn.nspname <> 'pg_catalog'
 ORDER BY tn.nspname, t.relname, ix.relname, key_column.ordinality;
+
+SELECT n.nspname AS routine_schema,
+       p.proname AS routine_name,
+       p.probin AS shared_library
+FROM pg_proc AS p
+JOIN pg_namespace AS n ON n.oid = p.pronamespace
+JOIN pg_language AS l ON l.oid = p.prolang
+WHERE l.lanname = 'c'
+  AND n.nspname <> 'pg_catalog'
+ORDER BY n.nspname, p.proname;
 
 SELECT d.datname AS database_name,
        d.datcollate AS database_collation,
@@ -74,7 +84,11 @@ ORDER BY slot_type, slot_name;
 
 SELECT name, setting
 FROM pg_settings
-WHERE name IN ('shared_preload_libraries', 'session_preload_libraries', 'local_preload_libraries')
+WHERE name IN ('shared_preload_libraries', 'session_preload_libraries',
+               'local_preload_libraries', 'output_plugin_libraries')
 ORDER BY name;
+
+SELECT count(*) AS logical_subscription_count
+FROM pg_subscription;
 
 ROLLBACK;
