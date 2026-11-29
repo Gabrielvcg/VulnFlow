@@ -29,7 +29,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class UiScanAdmissionIT {
     @Container @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16.4-alpine");
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16.16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d");
     @Autowired UiUserRepository users;
     @Autowired UiTargetRepository targets;
     @Autowired AssetRepository assets;

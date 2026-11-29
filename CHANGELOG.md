@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security patch: update Tomcat, Jackson, Netty, Commons Lang and Agent Logback; refresh pinned Java/Node/Nginx/Trivy container bases and upgrade PostgreSQL within major version 16 to 16.16. Validate the same PostgreSQL image in integration tests.
+- Patch frontend build/test dependencies and transitive lockfile advisories without changing application UI behavior.
+- Require the documented index/extension/collation checks and private backup/restore evidence before the PostgreSQL security promotion.
+
 - Disable implicit fallback logout and retain default CSRF protection outside the API chains; keep the UI XSRF cookie HttpOnly while delivering its token through the existing JSON endpoint.
 
 - Align the prior reconciliation integration assertion with accepted-upload fencing: post-association agent failure notifications reject both retained and unrelated tokens while preserving the original terminal failure.

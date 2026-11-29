@@ -26,6 +26,10 @@
 
     <properties>
         <java.version>17</java.version>
+        <tomcat.version>10.1.62</tomcat.version>
+        <jackson-bom.version>2.21.9</jackson-bom.version>
+        <netty.version>4.1.141.Final</netty.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
         <aws.sdk.version>2.41.31</aws.sdk.version>
         <aws.lambda.events.version>3.16.1</aws.lambda.events.version>
         <aws.lambda.core.version>1.2.3</aws.lambda.core.version>

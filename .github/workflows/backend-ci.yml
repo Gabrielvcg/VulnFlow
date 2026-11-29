@@ -41,7 +41,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "22.14.0"
+          node-version: "22.23.4"
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -49,6 +49,7 @@ jobs:
         working-directory: web
         run: |
           npm ci --ignore-scripts
+          npm audit --ignore-scripts --audit-level=high
           npm test
           npm run build
           npx playwright install --with-deps chromium
@@ -196,13 +197,35 @@ jobs:
       - name: Build backend image
         run: |
           docker build --file backend/Dockerfile --tag vulnflow-backend:ci .
-          test "$(docker run --rm --entrypoint /usr/local/bin/aws_signing_helper vulnflow-backend:ci version)" = "1.8.4"
+          test "$(docker run --rm --entrypoint /usr/local/bin/aws_signing_helper vulnflow-backend:ci version)" = "1.8.6"
 
       - name: Build agent image
         run: docker build --tag vulnflow-agent:ci agent
 
       - name: Build web image
         run: docker build --tag vulnflow-web:ci web
+
+      - name: Audit built images and Lambda dependencies
+        shell: bash
+        run: |
+          mkdir -p security-reports
+          scanner="aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
+          docker run --rm "$scanner" --version > security-reports/scanner-version.txt
+          result=0
+          for image in backend agent web; do
+            docker run --rm               --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock               --mount "type=bind,source=$PWD/security-reports,target=/reports"               "$scanner" image --image-src docker --scanners vuln               --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1               --format json --output "/reports/$image.json" "vulnflow-$image:ci" || result=1
+          done
+          docker run --rm             --mount "type=bind,source=$PWD/aws/lambda-processor/target,target=/target,readonly"             --mount "type=bind,source=$PWD/security-reports,target=/reports"             "$scanner" fs --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL             --exit-code 1 --format json --output /reports/lambda.json /target || result=1
+          exit "$result"
+
+      - name: Retain dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: security-audit-${{ github.sha }}
+          path: security-reports/
+          if-no-files-found: warn
+          retention-days: 14
 
   terraform_validate:
     name: Format and validate temporary AWS Terraform

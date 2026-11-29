@@ -21,7 +21,7 @@ class FlywayUpgradeIT {
 
     @Container
     static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16.4-alpine");
+            new PostgreSQLContainer<>("postgres:16.16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d");
 
     @Test
     void upgradesVersionTwoDataAndInvalidatesExistingProcessingClaims() throws Exception {
